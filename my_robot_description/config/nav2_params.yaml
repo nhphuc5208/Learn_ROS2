@@ -40,6 +40,14 @@ amcl:
     z_rand: 0.5
     z_short: 0.05
     scan_topic: scan
+    # Start AMCL at the robot's spawn pose (sim.launch.py x/y/yaw default 0,0,0)
+    # so map and Gazebo line up without clicking "2D Pose Estimate".
+    set_initial_pose: true
+    initial_pose:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      yaw: 0.0
 
 bt_navigator:
   ros__parameters:

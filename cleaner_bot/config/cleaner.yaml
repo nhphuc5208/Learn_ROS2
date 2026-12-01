@@ -1,0 +1,62 @@
+# Industrial cleaner: job + coverage + battery parameters.
+# clean_width must match the scrub deck in urdf/cleaner.urdf.xacro.
+# Dock = robot spawn pose = (0, 0, 0) in the map frame (see worlds/warehouse.sdf).
+cleaning_manager:
+  ros__parameters:
+    clean_width: 0.55
+    overlap: 0.05          # lane spacing = 0.50 m
+    # lane centre >= this from obstacles. Must be > the circumscribed radius of the footprint
+    # (hypot(0.50, 0.32) = 0.59 m): the robot turns in place at every lane end, and its nose sticks
+    # out 0.50 m ahead of the centre. Floor closer to walls is left for an edge-cleaning pass.
+    clearance: 0.62
+    end_margin: 0.15       # lanes stop this much earlier: the rectangle needs room to turn around
+    direction: auto        # x | y | auto
+    min_lane: 0.5
+    clean_speed: 0.35      # m/s while scrubbing
+    low_battery: 20.0
+    resume_battery: 95.0
+    dock_x: 0.0
+    dock_y: 0.0
+    dock_yaw: 0.0
+    return_when_done: true
+    max_retries: 1
+    # lane blocked by an obstacle that is not in the map: swept part = done, blocked stretch =
+    # skipped, the rest of the lane is reached by a detour (navigate_to_pose) and swept
+    bypass_clearance: 0.5  # obstacle closer than this to the lane centre line blocks it [m]
+    bypass_lookahead: 2.0
+    bypass_blind_skip: 1.5 # bumper hit but the lidar sees nothing: skip this much lane [m]
+    # resume point after the obstacle: > turning radius (0.59 m) + room for the obstacle's far
+    # side, which the lidar cannot see. The stretch left out is for an edge-cleaning pass
+    bypass_margin: 1.0
+    transit_timeout: 90.0  # [s] Nav2 recoveries can loop for minutes when the robot is wedged
+    trim_step: 1.0         # lane start unreachable: start 1 m further along, at most max_trims times
+    max_trims: 2
+    # frontier exploration (/cleaner/explore, SLAM mode): drive to the edge of the known floor
+    # until none is left, save the map, then clean
+    explore_clearance: 0.6        # goals this far from obstacles (~ circumscribed radius 0.59 m)
+    explore_min_frontier: 0.5     # [m] shorter frontiers are noise (lidar rays through gaps)
+    explore_goal_radius: 2.0      # [m] a goal must exist this close to the frontier
+    explore_size_weight: 0.5      # rank = distance - weight * frontier length
+    explore_timeout: 120.0        # [s] per frontier goal
+    explore_map_file: ~/cleaner_maps/explored   # .pgm + .yaml, reuse with map:=...yaml
+    explore_then_clean: true
+
+coverage_tracker:
+  ros__parameters:
+    clean_width: 0.55
+    deck_length: 0.30
+    deck_offset_x: 0.22
+    # floor closer than this to obstacles is not counted in the percentage:
+    # the deck reaches clearance - clean_width/2 = 0.62 - 0.275 = 0.345 m from obstacles
+    target_margin: 0.40
+
+battery_sim:
+  ros__parameters:
+    level: 100.0
+    drain_idle_pct_min: 0.5
+    drain_drive_pct_min: 4.0
+    drain_tool_pct_min: 4.5
+    charge_pct_min: 25.0
+    dock_x: 0.0
+    dock_y: 0.0
+    dock_radius: 0.35

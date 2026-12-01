@@ -21,13 +21,15 @@ src/
 │   ├── launch/ monitor, qos_demo, tf_demo, patrol
 │   ├── config/ params.yaml, patrol.yaml
 │   └── rviz/   day3.rviz
-└── my_robot_description/       Days 4-6 – robot, world, bridge, SLAM, Nav2
-    ├── urdf/   my_robot.urdf.xacro, gazebo.xacro
-    ├── worlds/ factory.sdf
-    ├── config/ bridge.yaml, slam_params.yaml, nav2_params.yaml
-    ├── launch/ display, sim, slam, nav, spawn_obstacle
-    ├── rviz/   display.rviz, sim.rviz, nav.rviz
-    └── maps/   (maps you save)
+├── my_robot_description/       Days 4-6 – robot, world, bridge, SLAM, Nav2
+│   ├── urdf/   my_robot.urdf.xacro, gazebo.xacro
+│   ├── worlds/ factory.sdf, room10.sdf
+│   ├── config/ bridge.yaml, slam_params.yaml, nav2_params.yaml
+│   ├── launch/ display, sim, slam, nav, spawn_obstacle
+│   ├── rviz/   display.rviz, sim.rviz, nav.rviz
+│   └── maps/   (maps you save)
+└── cleaner_bot/                Industrial floor-cleaning robot: coverage lanes, obstacle detour,
+                                depth camera, frontier exploration, battery + docking – see cleaner_bot/README.md
 ```
 
 ## 2. Install and build
@@ -116,6 +118,20 @@ ros2 service call /patrol/enable std_srvs/srv/SetBool "{data: true}"    # resume
 ros2 launch my_robot_description spawn_obstacle.launch.py x:=4.0 y:=2.0 # drop an obstacle while running
 ```
 To change the patrol points, edit `my_robot_pkg/config/patrol.yaml`. On a slow machine add `headless:=true` to skip the Gazebo GUI.
+
+### Industrial cleaner (cleaner_bot)
+```bash
+ros2 launch cleaner_bot cleaner.launch.py \
+    map:=$(ros2 pkg prefix cleaner_bot)/share/cleaner_bot/maps/warehouse.yaml
+ros2 service call /cleaner/start std_srvs/srv/Trigger     # plan lanes over the whole floor and clean
+ros2 topic echo /cleaner/status
+
+# unknown building: explore + map it alone, then clean
+ros2 launch cleaner_bot cleaner.launch.py explore:=true
+```
+Use Cyclone DDS in every terminal (`export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`): with the default
+Fast DDS the Nav2 bringup sometimes hangs.
+Details, services and tuning: [cleaner_bot/README.md](cleaner_bot/README.md).
 
 ## 4. Architecture
 

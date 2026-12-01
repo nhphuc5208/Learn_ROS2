@@ -40,7 +40,11 @@ def generate_launch_description():
     sim = GroupAction(scoped=True, actions=[IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(pkg, 'launch', 'sim.launch.py')),
         launch_arguments={'rviz': 'false',
-                          'headless': LaunchConfiguration('headless')}.items(),
+                          'headless': LaunchConfiguration('headless'),
+                          'world': LaunchConfiguration('world'),
+                          'x': LaunchConfiguration('x'),
+                          'y': LaunchConfiguration('y'),
+                          'yaw': LaunchConfiguration('yaw')}.items(),
     )])
 
     # --- Mode 1: SLAM builds the map while Nav2 runs ---
@@ -81,6 +85,12 @@ def generate_launch_description():
                               description='Path to map .yaml; leave empty to use SLAM'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('headless', default_value='false'),
+        # world MUST match the map, otherwise Gazebo and RViz show different places
+        DeclareLaunchArgument('world', default_value=os.path.join(pkg, 'worlds', 'factory.sdf'),
+                              description='Gazebo world .sdf (must match map:=)'),
+        DeclareLaunchArgument('x', default_value='0.0'),
+        DeclareLaunchArgument('y', default_value='0.0'),
+        DeclareLaunchArgument('yaw', default_value='0.0'),
         sim,
         # wait for Gazebo + bridge before starting SLAM/Nav2 so TF and /clock already exist
         TimerAction(period=5.0, actions=[slam, localization, navigation]),
